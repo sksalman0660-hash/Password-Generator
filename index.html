@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cartoon Password Generator</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+  body {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  html {
+    height: 100%;
+  }
+
+  body {
+    font-family: "Comic Sans MS", "Poppins", sans-serif;
+    background: linear-gradient(145deg, #ffebb5, #ffd29d);
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 430px;
+    background: #fff3d4;
+    padding: 25px;
+    border-radius: 25px;
+    box-shadow: 0px 8px 0px #e2b36a, 0px 10px 25px rgba(0,0,0,0.15);
+    animation: popIn 0.7s ease-out;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 30px;
+    color: #ff7b00;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0px #fff;
+  }
+
+  input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 15px;
+    font-size: 18px;
+    border: 3px solid #ffb85d;
+    background: #fffaf0;
+    outline: none;
+    transition: 0.2s;
+    box-sizing: border-box;
+  }
+
+  input:focus {
+    border-color: #ff8c42;
+    transform: scale(1.02);
+  }
+
+  label {
+    display: block;
+    font-size: 18px;
+    margin: 12px 0 5px;
+    color: #ff7b00;
+  }
+
+  button {
+    width: 100%;
+    padding: 15px;
+    border-radius: 15px;
+    border: none;
+    background: #ff9f45;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 12px;
+    box-shadow: 0px 5px 0px #dd7e22;
+    transition: 0.2s;
+    animation: bounceIn 0.6s ease-out;
+    cursor: pointer;
+  }
+
+  button:active {
+    transform: scale(0.95);
+    box-shadow: 0px 2px 0px #dd7e22;
+  }
+
+  .copy-btn {
+    background: #4cd964;
+    box-shadow: 0px 5px 0px #3bb550;
+  }
+
+  .copy-btn:active {
+    box-shadow: 0px 2px 0px #3bb550;
+  }
+
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: #4cd964;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0px 5px 15px rgba(0,0,0,0.2);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .toast.error {
+    background: #ff6b6b;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="toast" id="toast"></div>
+  <div class="container">
+   <h1 id="pageTitle">🔐 Cartoon Password Generator</h1><input type="text" id="passwordBox" placeholder="Your Password" readonly> <label id="lengthLabel">Password Length:</label> <input type="number" id="len" value="12" min="4" max="30"> <button id="generateBtn" onclick="generatePassword()">✨ Generate Password</button> <button class="copy-btn" id="copyBtn" onclick="copyPassword()">📋 Copy Password</button>
+  </div>
+  <script>
+  const defaultConfig = {
+    page_title: "🔐 Password Generator",
+    generate_button_text: "✨ Generate Password",
+    copy_button_text: "📋 Copy Password",
+    length_label: "Password Length:",
+    background_color: "#ffebb5",
+    surface_color: "#fff3d4",
+    text_color: "#ff7b00",
+    primary_action_color: "#ff9f45",
+    secondary_action_color: "#4cd964",
+    font_family: "Comic Sans MS",
+    font_size: 18
+  };
+
+  let config = { ...defaultConfig };
+
+  function showToast(message, isError = false) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.className = "toast" + (isError ? " error" : "");
+    
+    setTimeout(() => toast.classList.add("show"), 10);
+    
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2000);
+  }
+
+  function generatePassword() {
+    const length = document.getElementById("len").value;
+    const chars =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+=-{}[]|:;<>,.?/";
+
+    let password = "";
+
+    for (let i = 0; i < length; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+
+    const box = document.getElementById("passwordBox");
+    box.value = password;
+
+    box.style.transform = "scale(1.05)";
+    setTimeout(() => (box.style.transform = "scale(1)"), 150);
+  }
+
+  function copyPassword() {
+    const box = document.getElementById("passwordBox");
+
+    if (!box.value) {
+      showToast("⚠️ Generate a password first!", true);
+      return;
+    }
+
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+
+    navigator.clipboard.writeText(box.value).then(() => {
+      showToast("🎉 Password Copied!");
+    });
+  }
+
+  async function onConfigChange(newConfig) {
+    config = { ...config, ...newConfig };
+
+    document.getElementById("pageTitle").textContent = config.page_title || defaultConfig.page_title;
+    document.getElementById("generateBtn").textContent = config.generate_button_text || defaultConfig.generate_button_text;
+    document.getElementById("copyBtn").textContent = config.copy_button_text || defaultConfig.copy_button_text;
+    document.getElementById("lengthLabel").textContent = config.length_label || defaultConfig.length_label;
+
+    const backgroundColor = config.background_color || defaultConfig.background_color;
+    const surfaceColor = config.surface_color || defaultConfig.surface_color;
+    const textColor = config.text_color || defaultConfig.text_color;
+    const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+    const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+    document.body.style.background = `linear-gradient(145deg, ${backgroundColor}, ${adjustColor(backgroundColor, -20)})`;
+    document.querySelector(".container").style.background = surfaceColor;
+    document.getElementById("pageTitle").style.color = textColor;
+    document.getElementById("lengthLabel").style.color = textColor;
+    document.getElementById("generateBtn").style.background = primaryActionColor;
+    document.querySelector(".copy-btn").style.background = secondaryActionColor;
+
+    const customFont = config.font_family || defaultConfig.font_family;
+    const baseFontStack = "Poppins, sans-serif";
+    const baseSize = config.font_size || defaultConfig.font_size;
+
+    document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+    document.getElementById("pageTitle").style.fontSize = `${baseSize * 1.67}px`;
+    document.querySelectorAll("label").forEach(label => {
+      label.style.fontSize = `${baseSize}px`;
+    });
+    document.querySelectorAll("input").forEach(input => {
+      input.style.fontSize = `${baseSize}px`;
+    });
+    document.querySelectorAll("button").forEach(button => {
+      button.style.fontSize = `${baseSize * 1.11}px`;
+    });
+  }
+
+  function adjustColor(color, amount) {
+    const num = parseInt(color.replace("#", ""), 16);
+    const r = Math.max(0, Math.min(255, (num >> 16) + amount));
+    const g = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amount));
+    const b = Math.max(0, Math.min(255, (num & 0x0000FF) + amount));
+    return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+  }
+
+  if (window.elementSdk) {
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange,
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              config.secondary_action_color = value;
+              window.elementSdk.setConfig({ secondary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ["page_title", config.page_title || defaultConfig.page_title],
+        ["generate_button_text", config.generate_button_text || defaultConfig.generate_button_text],
+        ["copy_button_text", config.copy_button_text || defaultConfig.copy_button_text],
+        ["length_label", config.length_label || defaultConfig.length_label]
+      ])
+    });
+  }
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a47338e21248af7',t:'MTc2NDEzNzIwMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
